@@ -1,0 +1,40 @@
+name: amp-workbench
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: workbench
+      POSTGRES_DB: amp_workbench
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1:54329:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workbench -d amp_workbench"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:56379:6379"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build:
+      context: ..
+      dockerfile: workbench/Dockerfile
+    environment:
+      WORKBENCH_DATABASE_URL: postgresql+psycopg://workbench@postgres:5432/amp_workbench
+      WORKBENCH_REDIS_URL: redis://redis:6379/0
+    ports: ["127.0.0.1:8765:8765"]
+    volumes: ["..:/workspace:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+volumes:
+  postgres:
+  redis:

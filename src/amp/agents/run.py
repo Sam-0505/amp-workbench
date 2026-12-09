@@ -43,6 +43,7 @@ from amp.contracts import CONTRACT_VERSION
 from amp.contracts.eval import AGENT_CONFIG_FILE, EPISODE_FILE, AgentRunConfig
 from amp.trace import from_env
 from amp.trace.redact import DEFAULT
+from amp.routing import telemetry
 
 log = logging.getLogger("amp.agents.run")
 
@@ -61,6 +62,19 @@ def install_sdk(spec, source: Path, ep_dir: Path) -> Path:
     if not dest.exists():
         sdk.mkdir(parents=True, exist_ok=True)
         shutil.copytree(source, dest, ignore=shutil.ignore_patterns(*spec.sdk_exclude))
+    # A Windows Git checkout with core.symlinks=false stores these SDK directory links
+    # as text files. Materialize the original modules in the episode's SDK copy only.
+    for name in ("_manual", "_assist"):
+        stub, installed = source / name, dest / name
+        if not stub.is_file() or installed.is_dir():
+            continue
+        relative = stub.read_text(encoding="utf-8").strip()
+        target = (source / relative).resolve()
+        if not target.is_relative_to(source.resolve().parents[1]) or not target.is_dir():
+            raise ValueError(f"invalid SDK directory link: {name}")
+        if installed.exists():
+            installed.unlink()
+        shutil.copytree(target, installed, ignore=shutil.ignore_patterns(*spec.sdk_exclude))
     return sdk
 
 
@@ -150,7 +164,10 @@ def run(ep_dir: Path, *, tracer=None, registry=None, kernel_cls=None, episode_cl
     agent = Agent(ep_dir, llm=llm, kernel_factory=kernel_factory, episode=client,
                   system_text=text, tracer=tracer, tools=tools, preloaded=spec.preloaded,
                   zero_shot=cfg.protocol.zero_shot, max_turns=prof.max_turns,
-                  wall_s=prof.wall_s, max_cost_usd=prof.max_cost_usd, meta=meta,
+                  wall_s=prof.wall_s,
+                  max_cost_usd=min(prof.max_cost_usd,
+                                   getattr(llm, "episode_max_cost_usd", prof.max_cost_usd)),
+                  meta=meta,
                   raw_responses=bool(prof.extra.get("raw_responses", True)),
                   judged_by_self=judged_by_self,
                   official=Official(client, key) if key else None, image_policy=image_policy)
@@ -195,6 +212,7 @@ def main(argv=None, **kw) -> int:
     try:
         register_episode_secrets(ep_dir)
         handlers = setup_logging(ep_dir)
+        telemetry.initialize()
         return run(ep_dir, **kw)
     except Exception as e:
         if handlers:
@@ -204,6 +222,7 @@ def main(argv=None, **kw) -> int:
                   file=sys.stderr)
         return 2
     finally:
+        telemetry.shutdown()
         for h in handlers:
             logging.getLogger().removeHandler(h)
             h.close()

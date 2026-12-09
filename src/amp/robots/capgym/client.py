@@ -39,7 +39,7 @@ from amp.robots.capgym.families import family
 from amp.robots.robolab import records as R
 
 DEFAULT_POLICY_LABEL = "AMP Agent"
-ADAPTERS = ("official",)
+ADAPTERS = ("official", "primitives", "routing-manipulation")
 DEPTH_STRIDE = 2
 STEP_LOG_ENV = "AMP_CAPGYM_STEP_LOG"
 ENV_ERROR_FRAMES = 5
@@ -600,6 +600,13 @@ class AdapterUnavailable(RuntimeError):
 
 def make_adapter(name: str, *, task_set: str, cameras: str, seed: int | None) -> SimAdapter:
     """The SimAdapter called `name`; the official one imports its family's module only then."""
+    if name == "primitives":
+        from amp.routing.primitive_adapter import make_adapter as primitive_factory
+
+        return primitive_factory(task_set=task_set, cameras=cameras, seed=seed)
+    if name == "routing-manipulation":
+        from amp.routing.manipulation_adapter import make_adapter as routing_factory
+        return routing_factory(task_set=task_set, cameras=cameras, seed=seed)
     if name != "official":
         raise AdapterUnavailable(f"unknown adapter {name!r}; known: {', '.join(ADAPTERS)}")
     try:

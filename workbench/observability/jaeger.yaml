@@ -1,0 +1,44 @@
+# Jaeger 2.23.0; all listeners are local to this machine.
+extensions:
+  jaeger_storage:
+    backends:
+      local_traces:
+        memory:
+          max_traces: 5000
+  jaeger_query:
+    storage:
+      traces: local_traces
+    http:
+      endpoint: 127.0.0.1:16686
+    grpc:
+      endpoint: 127.0.0.1:16685
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+      http:
+        endpoint: 127.0.0.1:4318
+processors:
+  batch:
+    timeout: 1s
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: local_traces
+service:
+  extensions: [jaeger_storage, jaeger_query]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger_storage_exporter]
+  telemetry:
+    logs:
+      level: warn
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 127.0.0.1
+                port: 8888

@@ -37,6 +37,7 @@ from amp.agents.surface import AGENT_SURFACE_VERSION, episode_over_text
 from amp.contracts.embodiment import DROID
 from amp.contracts.trace import NullTracer
 from amp.fs.safe_files import is_safe_file, rel_parts
+from amp.routing import telemetry
 
 log = logging.getLogger("amp.agents.loop")
 
@@ -83,6 +84,14 @@ class _Observer(Observer):
         self.agent.totals["cost_usd"] += err.get("cost_usd") or 0.0
         self.agent.totals["failed_cost_usd"] += err.get("cost_usd") or 0.0
         self.agent.ev("agent.llm.retry", {"turn": self.agent.turn + 1, **err}, lvl="warn")
+
+    def route(self, decision):
+        self.agent.ev("agent.routing.decision", {"turn": self.agent.turn + 1,
+                                                "phase": self.agent.phase, **decision})
+
+    def routing_events(self):
+        from amp.routing.staged import read_public_events
+        return read_public_events(self.agent.dir)
 
 
 class Agent:
@@ -588,8 +597,24 @@ class Agent:
 
     def call_model(self):
         self.arm_limits()
-        with self.keepalive():
-            turn = self.llm.create(system=self.system, messages=self.messages, tools=self.tools)
+        with telemetry.span("amp.model.request", **{
+                "gen_ai.provider.name": self.provider,
+                "amp.turn": self.turn + 1,
+        }) as current:
+            try:
+                with self.keepalive():
+                    turn = self.llm.create(system=self.system, messages=self.messages, tools=self.tools)
+            finally:
+                # The routing wrapper chooses its active model inside create().
+                # Read it afterwards, including failed calls, rather than recording
+                # the previous turn's model or the initial cheap client.
+                model = getattr(self.llm, "model", None)
+                if model is not None:
+                    current.set_attribute("gen_ai.request.model", model)
+            usage = turn.usage or {}
+            current.set_attribute("gen_ai.usage.input_tokens", usage.get("input_tokens") or 0)
+            current.set_attribute("gen_ai.usage.output_tokens", usage.get("output_tokens") or 0)
+            current.set_attribute("amp.model.attempts", turn.attempts)
         self.turn += 1
         u = turn.usage or {}
         t = self.totals
@@ -716,7 +741,11 @@ class Agent:
             self.ev("agent.tool.call", {"turn": self.turn, "id": tu.get("id"), "name": name,
                                         "input": copy.deepcopy(tu.get("input"))})
             t0 = time.monotonic()
-            blocks, is_error, rec = self.dispatch(tu)
+            with telemetry.span("amp.tool.execute", **{
+                    "amp.tool.name": name if name in {"python", "view_image", "finish_episode", "submit_report"} else "unknown",
+            }) as current:
+                blocks, is_error, rec = self.dispatch(tu)
+                current.set_attribute("amp.tool.error", bool(is_error))
             dt = time.monotonic() - t0
             self.tool_calls += 1
             self.totals["tool_s"] += dt
@@ -752,6 +781,16 @@ class Agent:
 
     def run(self) -> int:
         """The episode; 0 when the model submitted its report, else 1."""
+        with telemetry.span("amp.agent.episode", **{
+                "amp.episode.id": self.info.get("episode_id"),
+                "amp.harness": self.meta.get("harness"),
+        }) as current:
+            result = self._run_with_cleanup()
+            current.set_attribute("amp.agent.end_reason", self.end_reason or "unknown")
+            current.set_attribute("amp.agent.exit_code", result)
+            return result
+
+    def _run_with_cleanup(self) -> int:
         try:
             return self._run()
         except (KeyboardInterrupt, SystemExit):
@@ -821,6 +860,14 @@ class Agent:
                 self.end_reason = "api_error"
                 return 1
             except Aborted as e:
+                resource_reason = getattr(e, "termination_reason", None)
+                if resource_reason:
+                    self.ev("agent.budget.exhausted", {"reason": resource_reason,
+                            "detail": str(e), "turn": self.turn, "phase": self.phase})
+                    if self.phase == "work":
+                        self.end_for_limit(str(e))
+                    self.end_reason = resource_reason
+                    return 1
                 self.llm_error(e, self.phase != "work")
                 if self.phase == "work":
                     self.ev("agent.turn.end", {"turn": self.turn + 1, "stop_reason": None,

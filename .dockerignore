@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+.local
+external
+runs
+reports
+ros_ws/build
+ros_ws/install
+ros_ws/log
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/*.egg-info

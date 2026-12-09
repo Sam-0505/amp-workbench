@@ -1,0 +1,16 @@
+# Each goal runs one original AMP evaluation configuration.
+string policy
+string[] tasks
+uint32 episodes
+string output_name
+bool dry_run
+# Direct server: empty/"capgym" or "primitives". Workbench bridge: empty/"manipulation".
+string suite
+---
+bool success
+int32 exit_code
+string output_directory
+string message
+---
+float64 elapsed_seconds
+string status

@@ -1,0 +1,13 @@
+version: 1
+# Legacy tier names: "cheap" is a routine-stage candidate, not a verified cost claim.
+cheap_model: tamu-strong
+strong_model: tamu-gpt54
+cheap_reasoning: "on"
+strong_reasoning: "on"
+transport: openai-gateway
+policy: staged
+error_threshold: 2
+history_batches: 3
+max_tokens: 4096
+episode_max_cost_usd: 2.0
+episode_max_model_calls: 32

@@ -1,0 +1,30 @@
+# Uses AMP's original model-file loader. Credentials are read from the environment only.
+servers:
+  tamu:
+    wire: openai-chat
+    base_url: ${TAMU_BASE_URL}
+    api_key_env: TAMU_API_KEY
+    api_key_header: authorization
+models:
+  tamu-mini:
+    server: tamu
+    served_model: protected.gpt-4.1-mini
+    # Client-side context budget, not a claim about the model's maximum context.
+    context_tokens: 65536
+    price_per_mtok: null
+  tamu-strong:
+    server: tamu
+    served_model: protected.gpt-4.1
+    context_tokens: 65536
+    price_per_mtok: null
+  tamu-gpt54:
+    server: tamu
+    served_model: protected.gpt-5.4
+    # Common experimental budget; TAMU does not publish its deployed limit here.
+    context_tokens: 65536
+    price_per_mtok: null
+  tamu-sonnet46:
+    server: tamu
+    served_model: protected.Claude Sonnet 4.6
+    context_tokens: 65536
+    price_per_mtok: null

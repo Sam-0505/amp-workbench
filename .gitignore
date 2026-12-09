@@ -8,3 +8,16 @@ dist/
 /external/robolab/
 /external/cap-x/
 /external/robodojo/
+
+# Local routing experiments and credentials.
+.env
+.env.*
+!.env.example
+/runs/
+/reports/
+/.local/
+/ros_ws/build/
+/ros_ws/install/
+/ros_ws/log/
+/workbench/web/node_modules/
+.pytest_cache/

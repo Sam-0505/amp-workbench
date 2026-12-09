@@ -32,6 +32,17 @@ def per_token(price_per_mtok: dict | None) -> dict | None:
 
 def build_llm(profile: AgentProfile, runtime: RuntimeEnv | None = None, *,
               environ=None) -> LLMClient:
+    """Build the upstream client, or opt into the project's routing wrapper."""
+    env = os.environ if environ is None else environ
+    if env.get("AMP_ROUTING_CONFIG"):
+        from amp.routing.client import build_routed
+
+        return build_routed(profile, runtime, environ=env, build_single=_build_llm)
+    return _build_llm(profile, runtime, environ=env)
+
+
+def _build_llm(profile: AgentProfile, runtime: RuntimeEnv | None = None, *,
+               environ=None) -> LLMClient:
     """The client for profile.model.provider; every one returns amp.agents.llm.base.Turn."""
     env = os.environ if environ is None else environ
     m = profile.model
@@ -54,6 +65,9 @@ def build_llm(profile: AgentProfile, runtime: RuntimeEnv | None = None, *,
     price = per_token(r.price_per_mtok)
     if m.provider == "openai-chat":
         from amp.agents.llm.openai_chat import OpenAIChatClient
+
+        if profile.extra.get("chat_api") == "gateway":
+            from amp.routing.gateway import GatewayChatClient as OpenAIChatClient
 
         if reasoning is not None:
             kw["thinking"] = reasoning

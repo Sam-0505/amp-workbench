@@ -1,4 +1,16 @@
-# On Agentic Manipulation Policies
+# AMP Workbench
+
+> **ML engineering application:** [AMP Workbench](docs/workbench.md) adds a React interface,
+> FastAPI experiment API, PostgreSQL records, Redis/RQ execution queue, ROS 2 integration,
+> and model/architecture evaluation comparisons around the original AMP runner.
+> [OpenTelemetry and the in-app Execution view](docs/observability.md) connect API, queue, worker
+> and AMP timings, with local Jaeger available for advanced inspection.
+
+> **Local project extension:** adaptive model routing, ROS 2 evaluation control, and laptop setup
+> are documented in [docs/adaptive-routing.md](docs/adaptive-routing.md). The original AMP
+> implementation and documentation below are retained.
+
+## Upstream project: On Agentic Manipulation Policies
 
 [![Project Page](https://img.shields.io/badge/Project-Page-green)](https://apple-aiml-research.github.io/ml-amp/)
 [![arXiv](https://img.shields.io/badge/arXiv-2611.09892-b31b1b.svg)](https://arxiv.org/abs/2611.09892)

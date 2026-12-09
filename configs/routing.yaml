@@ -1,0 +1,15 @@
+version: 1
+# Model aliases resolved by AMP's original AMP_MODELS_FILE support.
+cheap_model: tamu-mini
+strong_model: tamu-strong
+# "on" is AMP's neutral OpenAI-compatible mode; the gateway adapter omits reasoning controls.
+cheap_reasoning: "on"
+strong_reasoning: "on"
+transport: openai-gateway
+policy: adaptive
+error_threshold: 2
+history_batches: 3
+max_tokens: 4096
+episode_max_cost_usd: 2.0
+# Independent of dollar pricing, which the gateway may not provide. Retries count separately upstream.
+episode_max_model_calls: 20
