@@ -10,6 +10,8 @@ AMP Workbench runs LLM-controlled robot evaluations as versioned, queued experim
 
 [Setup](docs/workbench.md) · [Observability](docs/observability.md) · [Load-test results](docs/load-testing.md)
 
+Development decisions, environment details, and unfinished work are in the [project handoff](docs/project-status.md).
+
 ## Run an experiment
 
 1. **Save a configuration.** Select one fixed model, an architecture preset, and request, token, and time limits.
