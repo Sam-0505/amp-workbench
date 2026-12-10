@@ -14,9 +14,9 @@ Development decisions, environment details, and unfinished work are in the [proj
 
 ## Walkthrough
 
-[![Watch the AMP Workbench walkthrough](docs/media/amp-workbench-walkthrough.jpg)](docs/media/amp-workbench-walkthrough.mp4)
+[![AMP Workbench walkthrough](docs/media/amp-workbench-walkthrough.gif)](docs/media/amp-workbench-walkthrough.mp4)
 
-A 33-second walkthrough of configuration snapshots, execution tracing, and run comparison, including a comparison the Workbench blocks because the starting scenes differ. The passing comparison uses two imported evaluation runs with two paired episodes. It shows how the checks and metrics read, not a performance result.
+Select the animation for the full-resolution video with sound. It is a 33-second walkthrough of configuration snapshots, execution tracing, and run comparison, including a comparison the Workbench blocks because the starting scenes differ. The passing comparison uses two imported evaluation runs with two paired episodes. It shows how the checks and metrics read, not a performance result.
 
 Music: Sascha Ende, ende.app ([CC BY 4.0](https://ende.app/en/standard-license)).
 

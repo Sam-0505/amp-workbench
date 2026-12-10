@@ -149,8 +149,8 @@ Redis on 56380, `wb_loadtest_<uuid>` PostgreSQL schema, and `.local/loadtests/<r
 - Private repository: [Sam-0505/amp-workbench](https://github.com/Sam-0505/amp-workbench), remote `origin`, branch `main`.
 - Original Apple repository: [apple-aiml-research/ml-amp](https://github.com/apple-aiml-research/ml-amp), remote `upstream`.
 - Functional reference: `a6e962a` added the load benchmark; `c2853a5` rewrote the README.
-- Walkthrough video (December 10, 2026): `docs/media/amp-workbench-walkthrough.mp4` with its poster beside it,
-  linked from the README. It is 32.5 seconds, made with the `/brag` plugin and Hyperframes; the working
+- Walkthrough video (December 10, 2026): `docs/media/amp-workbench-walkthrough.mp4` with its poster and an
+  880-pixel silent GIF beside it. The README shows the GIF inline and links it to the MP4. It is 32.5 seconds, made with the `/brag` plugin and Hyperframes; the working
   files are in the ignored `brag-output/`. Its passing-comparison scene shows two imported fixed-model
   runs on the Development split (GPT-4.1 baseline, GPT-5.4 candidate, two paired episodes, 100% success
   on both, 336,644 vs 308,960 reported tokens), read from the comparison API. They come from the earlier
