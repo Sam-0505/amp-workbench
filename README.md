@@ -2,173 +2,117 @@
 
 [![Workbench CI](https://github.com/Sam-0505/amp-workbench/actions/workflows/workbench.yml/badge.svg)](https://github.com/Sam-0505/amp-workbench/actions/workflows/workbench.yml)
 
-**Reproducible evaluations and experiment infrastructure for LLM-controlled robots.**
+**Run, inspect, and compare robot agent evaluations.**
 
-AMP Workbench turns robot-agent experiments into versioned, queued jobs that can be inspected and compared from a React interface. It uses [Apple's AMP](https://github.com/apple-aiml-research/ml-amp) for robot execution, planning, agent tools, and physical task grading.
+AMP Workbench runs LLM-controlled robot evaluations as versioned, queued experiments. Select a model and control interface, inspect the results, and compare runs from matched starting conditions.
 
-The engineering contribution is the system around that execution engine: durable submissions, worker lifecycle management, configuration provenance, controlled comparisons, and tracing across process boundaries.
+[Apple's AMP](https://github.com/apple-aiml-research/ml-amp) supplies the agent loop, model clients, persistent Python environment, robot skills, planning, and physical graders. Workbench adds the experiment API and interface, durable jobs, configuration records, comparison checks, and execution tracing.
 
-[Setup guide](docs/workbench.md) · [Observability](docs/observability.md) · [Load testing](docs/load-testing.md) · [Original AMP setup](docs/quickstart.md)
+[Setup](docs/workbench.md) · [Observability](docs/observability.md) · [Load-test results](docs/load-testing.md)
 
-## What you can do
+## Run an experiment
 
-- **Version an experiment:** save the model, architecture preset, budgets, original prompt fingerprint, execution-source fingerprint, and grader fingerprint in an immutable configuration.
-- **Run it reliably:** submit through HTTP or a ROS 2 action, follow job events, cancel execution, and inspect interrupted or failed jobs.
-- **Evaluate robot outcomes:** inspect physical success, task-level results, model requests, reported tokens, API/tool errors, native agent traces, and observation images.
-- **Compare a change:** check two completed evaluations against explicit success-rate and token-use thresholds using matched tasks and starting states.
-- **Understand execution time:** inspect queue wait, GPU-slot wait, AMP execution, model calls, and tools in the in-app Execution view. Jaeger remains available for advanced inspection.
+1. **Save a configuration.** Select one fixed model, an architecture preset, and request, token, and time limits.
+2. **Run a preflight.** AMP validates the launch configuration without starting the simulator or calling a model.
+3. **Run an evaluation.** Select tasks and episode indices. AMP executes the task and grades the physical outcome.
+4. **Inspect the result.** Review success, model usage, errors, observations, original artifacts, and execution timings.
+5. **Compare two versions.** Use the same task coverage and recorded initial states, then apply success-rate and token-use thresholds.
 
-The current task catalog includes lifting, stacking, restacking, relocation followed by stacking, and stacking while preserving a distractor cube. A configuration uses one fixed model for an evaluation.
+The task catalog covers lifting, stacking, restacking, relocation followed by stacking, and stacking while preserving a distractor cube. A completed job can contain failed robot tasks; its report records those outcomes separately.
 
-## Engineering concepts
+## What the Workbench adds
 
-| Concept | How it is used |
+| Problem | Implementation |
 | --- | --- |
-| **Durable outbox** | PostgreSQL records the submission before Redis dispatch. Pending work remains discoverable when the broker is unavailable. |
-| **Idempotency and concurrency control** | An idempotency key returns the same job for a repeated request. An atomic database claim and host file lock prevent concurrent execution of a job and serialize the local GPU slot. |
-| **Leases and process ownership** | Heartbeats expose lost workers as interrupted jobs. A guardian watches its owning worker and cleans up the AMP/simulator process tree when that owner disappears. |
-| **Experiment provenance** | Immutable snapshots and content fingerprints identify which model settings, prompt, execution source, and grader were used. Source changes invalidate saved executable configurations. |
-| **Controlled evaluation** | Comparisons require complete scored records, matching task/episode coverage, matching initial-state fingerprints, and compatible grading provenance. |
-| **Distributed tracing** | W3C trace context is persisted with the submission and restored by the worker, connecting HTTP requests to asynchronous AMP execution. |
+| Queue downtime can lose a submission | PostgreSQL records jobs before Redis dispatch; the dispatcher picks up pending work when the broker returns. |
+| Retried requests can create duplicate work | Idempotency keys return the original job. Atomic database claims and a host file lock control execution. |
+| Worker failures can leave simulators running | Heartbeats identify interrupted jobs; a process guardian cleans up AMP and simulator descendants. Interrupted jobs require a fresh submission. |
+| Results can become detached from their configuration | Immutable snapshots record model settings, budgets, and prompt, source, and grader fingerprints. Source changes invalidate saved launch configurations. |
+| Different starting scenes can distort a comparison | Comparison checks require complete scored records, matching tasks and episode indices, matching initial-state fingerprints, and compatible graders. |
+| A slow experiment can be hard to diagnose | OpenTelemetry connects submission, queue wait, worker execution, and AMP under one trace ID. The Execution view shows stage timings and errors. |
 
-A heartbeat expiry requires a fresh submission; it does not automatically replay a robot task. An idempotent submission is not a guarantee that external model requests execute exactly once.
-
-## Robotics AI concepts
-
-**Closed-loop reasoning** is inherited from AMP: the agent acts, observes the resulting state, and revises its next action. **Hierarchical action abstraction** is exposed through the original basic and assistive control interfaces. These provide a concrete experiment: compare direct motion commands with higher-level manipulation skills under the same model, budgets, tasks, and starting states.
-
-The Workbench manages and evaluates these choices. It does not introduce a new learned robot policy or claim an architecture improvement without measured evaluations.
-
-| Architecture preset | Original AMP harness | Available capabilities |
-| --- | --- | --- |
-| Basic control | `amp1_basic` | Direct trajectories, gripper commands, and full perception tools. |
-| Assistive control | `amp1_assistive` | Basic control plus original grasp/place proposals and verified manipulation helpers. |
-| Basic without perception tools | `amp1_basic_noperc` | Original overlay removes scene-model/object-editing tools and object metadata. RGB, depth, and calibration remain. |
-
-The last preset also removes perceived-object obstacles from collision checks. It is not an RGB-only mode. All three presets have passed launch preflight; comparative physical-task results for these presets have not yet been established.
-
-## Architecture
+React, TypeScript, and Vite provide the interface. FastAPI and SQLAlchemy manage PostgreSQL records; Redis/RQ dispatches jobs. Optional ROS 2 actions control evaluations through the same API.
 
 ```mermaid
 flowchart TD
-    UI[React and TypeScript interface] --> API[FastAPI]
-    ROS[ROS 2 evaluation action] --> API
+    UI[React interface / ROS 2 action] --> API[FastAPI]
     API --> DB[PostgreSQL: configurations and durable jobs]
     DB --> D[Dispatcher]
     D --> Q[Redis / RQ]
-    Q --> W[Worker: atomic claim, GPU lock, process guardian]
-    W --> AMP[Original AMP execution]
-    AMP --> S[Robosuite simulator]
-    AMP --> M[Model API]
+    Q --> W[Worker and process guardian]
+    W --> AMP[Original AMP]
+    AMP --> S[Simulator and model API]
     AMP --> R[Native records, traces and images]
-    API -.-> O[OpenTelemetry: Execution view and Jaeger]
+    API -.-> O[OpenTelemetry: Execution view / Jaeger]
     W -.-> O
     AMP -.-> O
 ```
 
-PostgreSQL is the source of truth for job state and normalized reports. Redis handles dispatch. The worker retains AMP's native artifacts and reads them into the Workbench report rather than replacing the physical graders.
+## Compare control interfaces
 
-| Layer | Stack |
-| --- | --- |
-| Interface | React, TypeScript, Vite |
-| API and persistence | FastAPI, SQLAlchemy, PostgreSQL |
-| Execution | Redis/RQ, Python subprocess guardian, one host execution slot |
-| Robot evaluation | Original AMP, CaP-Gym/robosuite, optional ROS 2 bridge |
-| Observability | OpenTelemetry SDK, OTLP, in-app trace view, local Jaeger, Prometheus-compatible metrics |
-| Verification | pytest, Playwright/Edge, GitHub Actions |
+Three presets expose AMP's original capabilities:
+
+| Preset | AMP harness | Control interface |
+| --- | --- | --- |
+| Basic | `amp1_basic` | Direct trajectories, gripper commands, and full perception tools. |
+| Assistive | `amp1_assistive` | Basic control plus grasp/place proposals and verified manipulation helpers. |
+| Basic without perception tools | `amp1_basic_noperc` | Removes scene-model/object-editing tools and object metadata; retains RGB, depth, and calibration. |
+
+The third preset also removes perceived-object obstacles from collision checks. All three passed queued preflight; physical comparisons remain to be measured. AMP provides the closed-loop agent and action abstractions; Workbench evaluates their use.
 
 ## Start locally
 
-The tested environment uses Windows with Ubuntu/WSL, Node.js 24, `uv`, PostgreSQL, Redis, and NVIDIA GPU support for simulation. AMP and its pinned simulator dependencies must be installed separately; the Workbench setup command installs the application dependencies, not the full robotics environment. Follow the [setup guide](docs/workbench.md) before launching evaluations.
+Prerequisites are Windows with Node.js 24, and Ubuntu/WSL with `uv`, PostgreSQL, Redis, and AMP. Live evaluations also need NVIDIA GPU support and AMP's pinned simulator dependencies. Follow the [setup guide](docs/workbench.md); the command below installs Workbench dependencies and builds the interface.
 
 ```powershell
 git clone https://github.com/Sam-0505/amp-workbench.git
 cd amp-workbench
 
-# Install the Workbench dependencies and build the interface.
 .\scripts\workbench.ps1 setup
-
-# Optional trace backend; start before the Workbench to enable OTLP export.
-.\scripts\observability.ps1 start
-
-# Start local PostgreSQL, Redis, the API and one worker.
+.\scripts\observability.ps1 start  # Optional Jaeger backend
 .\scripts\workbench.ps1 start
 ```
 
-Open [AMP Workbench](http://localhost:8765). API documentation is at [localhost:8765/docs](http://localhost:8765/docs), service metrics at [localhost:8765/metrics](http://localhost:8765/metrics), and the optional Jaeger viewer at [localhost:16686](http://localhost:16686).
+Open [Workbench](http://localhost:8765), [API docs](http://localhost:8765/docs), or [service metrics](http://localhost:8765/metrics). Jaeger runs at [localhost:16686](http://localhost:16686); the interface also includes an Execution view with a fallback to local trace files.
 
-No model key is needed to import existing records or run AMP preflight. Live evaluations use the configured model gateway and make model requests. Use [.env.example](.env.example) as the local credential template; `.env`, local run artifacts, and generated browser reports are excluded from Git.
+A fresh checkout starts with empty history. Import AMP records or create a configuration. Preflight needs AMP but no model key. For live evaluations, configure the gateway in a local `.env` using [.env.example](.env.example). Git excludes `.env` and local run artifacts.
 
-A fresh checkout has no experiment history. Existing local runs can be imported through the interface.
+## Measured results
 
-## Run, inspect, compare
+### Correctness and integration
 
-1. **Create a configuration.** Select a fixed model, architecture preset, request/output-token limits, and episode time budget.
-2. **Queue a preflight.** AMP validates the launch manifest. This does not start a simulator, call a model, or measure robot success.
-3. **Queue an evaluation.** Select tasks and episode indices. AMP executes and independently grades the robot outcomes.
-4. **Inspect the run.** Use Overview for results, Execution for infrastructure timings, Episodes for observations, Timeline for job events, and Artifacts for original records.
-5. **Compare two evaluations.** Match the task coverage and recorded starting states, then set acceptance thresholds. The result identifies regressions on those recorded episodes.
+- **102 backend and benchmark-harness checks passed** with isolated PostgreSQL schemas on December 10, 2026.
+- **21 Playwright/Edge checks passed** on December 6, covering desktop/mobile workflows, comparisons, history, and trace loading and retry.
+- **Three presets passed queued AMP preflight**, and a real preflight produced **seven correlated spans** across the API, worker, and AMP.
 
-`completed` describes job completion, not universal robot-task success. An experiment can complete with failed robot tasks. Nested trace spans overlap; their durations are not an additive breakdown.
+[GitHub CI](https://github.com/Sam-0505/amp-workbench/actions/workflows/workbench.yml) runs backend and harness checks and builds the interface. The [validation record](docs/workbench.md#local-validation-december-6-2026) covers simulator and ROS checks.
 
-## Verified evidence
+### Infrastructure load
 
-Local browser validation was recorded on December 6, 2026; backend and load-test harness checks were rerun on December 10:
+The December 10 benchmark used one API process, 200 synthetic archived jobs, and virtual clients with zero think time. Each profile measured about 20 seconds after a five-second warmup.
 
-| Evidence | Result | What it validates |
-| --- | --- | --- |
-| Backend and benchmark harness checks | **102 passed** with isolated PostgreSQL schemas | Job lifecycle, duplicate submissions, cancellation races, lease loss, process cleanup, artifact boundaries, provenance, comparisons, telemetry, and load-test safety/aggregation. |
-| Browser checks | **21 passed** in Playwright/Edge | Desktop/mobile usability, launch choices, history, comparison races, trace loading/retry, and historical empty states. |
-| Architecture integration | **3 presets passed queued AMP preflight** | Correct configuration-to-harness forwarding without model calls or simulator startup. |
-| End-to-end tracing | **7 spans across API, worker, and AMP** | Real queued preflight correlated under one trace ID; local trace fallback was also checked. |
-
-These **123 automated checks** are correctness and integration evidence, not a throughput or reliability SLA. [GitHub CI](https://github.com/Sam-0505/amp-workbench/actions/workflows/workbench.yml) runs backend and harness checks with PostgreSQL and builds the React/TypeScript interface.
-
-One bounded live integration run physically succeeded at cube lifting: seven reported model requests, 117,573 reported tokens, and 45.6 seconds of agent execution. This confirms the queue-to-simulator integration on one episode; it does not establish general task accuracy or a speed improvement.
-
-Infrastructure traffic and queue capacity are evaluated separately from robot quality. The [load-test protocol and results](docs/load-testing.md) use isolated services and simulated execution, so job-throughput measurements must not be described as GPU or model-inference throughput.
-
-### Measured infrastructure workload
-
-On December 10, 2026, an isolated metadata-API test used 200 synthetic archived jobs, one API process, and zero-think-time virtual clients. Each profile measured about 20 seconds after a five-second warmup.
-
-| Concurrent clients | Measured requests | Requests/second | p95 latency | HTTP failures |
+| Concurrent clients | Requests | Requests/second | p95 latency | HTTP failures |
 | --- | ---: | ---: | ---: | ---: |
 | 1 | 1,751 | 86.14 | 18 ms | 0 |
 | 5 | 1,710 | 83.87 | 92 ms | 0 |
 | 10 | 1,490 | 72.96 | 210 ms | 0 |
 
-A separate burst of **10 unique jobs plus 10 idempotent replays** produced **10 completed jobs and no duplicate executions**. Submission p95 was **267 ms**; queue-wait p95 was **47.00 seconds** with one worker. The burst drained in **52.25 seconds**, or **11.48 simulated jobs/minute**, including real fingerprint checks and process-guardian overhead around a synthetic subprocess.
+A separate burst of **10 unique submissions and 10 idempotent replays** produced **10 completed jobs and zero duplicate executions**. Submission p95 was **267 ms**. With one worker, queue-wait p95 reached **47.00 seconds** and the burst drained in **52.25 seconds**: **11.48 simulated jobs/minute**, including real fingerprint checks and process-guardian overhead.
 
-These are short, co-located infrastructure measurements. Higher concurrency increased latency and did not improve achieved throughput. They do not establish maximum capacity, a production SLA, or robot/model execution speed. See the [recorded results and protocol](docs/results/load-test-2026-12-10.json).
+These short tests measured metadata traffic and simulated execution on one shared machine. Throughput fell as concurrency increased. They establish behavior at the tested loads, not maximum capacity or robot/model performance. See the [protocol](docs/load-testing.md) and [recorded results](docs/results/load-test-2026-12-10.json).
 
-## Checks and diagnostics
+## Checks
 
 ```powershell
-# Backend checks; no paid model calls.
 .\scripts\workbench.ps1 test
-
-# Type-check and build the interface.
 npm --prefix workbench/web run build
-
-# Browser checks against the running local stack.
 npm --prefix workbench/web run test:e2e
 ```
 
-Some integration/browser checks need an installed AMP environment or existing recorded evaluations and skip when those prerequisites are absent. CI runs backend tests and the frontend build; full simulator and ROS runtime checks are local validations.
+Browser checks require the running stack. Integration checks skip when required AMP environments or records are absent. See the [load-test guide](docs/load-testing.md) for harness checks and traffic tests, and the [observability guide](docs/observability.md) for a preflight trace smoke test.
 
-The [observability guide](docs/observability.md) includes a repeatable no-model-call smoke test through HTTP, PostgreSQL, Redis/RQ, AMP preflight, and Jaeger.
+## Scope and attribution
 
-## Current scope
+This is a local, single-user evaluation application with one execution slot. Services bind to loopback, and PostgreSQL uses development trust authentication. Hosted authentication and cloud scheduling remain future work. Jaeger stores traces in memory; restarting it clears them. Docker Compose files are provided but remain unverified on the development laptop.
 
-This is a local, single-user application with one simulator execution slot. Services bind to loopback, and the development PostgreSQL instance uses local trust authentication. Hosted authentication, multi-tenant isolation, cloud scheduling, and production load limits are not established.
-
-Jaeger uses an in-memory store; restart clears its traces. The in-app Execution view can fall back to bounded local span files. Docker Compose is provided as an alternative but has not been validated on the development laptop. Reported token usage can omit usage not returned by failed provider requests; no dollar-cost estimates are inferred.
-
-## Code ownership and attribution
-
-| Added in this project | Reused from Apple AMP |
-| --- | --- |
-| Experiment API, React interface, durable lifecycle, worker integration, configuration snapshots, architecture selection, comparison checks, ROS control, operational tracing, and service metrics. | Agent loop, model clients, persistent Python environment, robot SDKs, manipulation skills, perception/planning components, simulator adapters, physical grading, and native artifact formats. |
-
-AMP is described in [On Agentic Manipulation Policies](https://arxiv.org/abs/2611.09892). The original repository history, [citation](CITATION.cff), [license](LICENSE), [acknowledgements](ACKNOWLEDGEMENTS), and [reproduction documentation](docs/reproducing-the-paper.md) are retained. Refer to those files for upstream attribution and third-party terms.
+The project contributes experiment infrastructure and evaluation controls. Robot intelligence comes from AMP. Its [paper](https://arxiv.org/abs/2611.09892), [original setup](docs/quickstart.md), and [reproduction instructions](docs/reproducing-the-paper.md) describe that work. The original Git history, [citation](CITATION.cff), [license](LICENSE), and [acknowledgements](ACKNOWLEDGEMENTS) are retained.
