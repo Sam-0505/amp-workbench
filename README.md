@@ -12,6 +12,14 @@ AMP Workbench runs LLM-controlled robot evaluations as versioned, queued experim
 
 Development decisions, environment details, and unfinished work are in the [project handoff](docs/project-status.md).
 
+## Walkthrough
+
+[![Watch the AMP Workbench walkthrough](docs/media/amp-workbench-walkthrough.jpg)](docs/media/amp-workbench-walkthrough.mp4)
+
+A 33-second walkthrough of configuration snapshots, execution tracing, and run comparison, including a comparison the Workbench blocks because the starting scenes differ. The passing comparison uses two imported evaluation runs with two paired episodes. It shows how the checks and metrics read, not a performance result.
+
+Music: Sascha Ende, ende.app ([CC BY 4.0](https://ende.app/en/standard-license)).
+
 ## Run an experiment
 
 1. **Save a configuration.** Select one fixed model, an architecture preset, and request, token, and time limits.

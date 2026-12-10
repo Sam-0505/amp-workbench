@@ -21,3 +21,6 @@ dist/
 /ros_ws/log/
 /workbench/web/node_modules/
 .pytest_cache/
+
+# brag video output
+brag-output/
