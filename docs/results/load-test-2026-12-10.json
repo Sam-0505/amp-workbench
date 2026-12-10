@@ -1,0 +1,417 @@
+{
+  "run_id": "20261210T041536Z-841fdf9b",
+  "created_at_utc": "2026-12-10T04:15:36.331430+00:00",
+  "targets": {
+    "api_p95_ms": 500,
+    "api_failure_rate_below": 0.01,
+    "job_loss": 0,
+    "duplicate_executions": 0
+  },
+  "profile": {
+    "users": [
+      1,
+      5,
+      10
+    ],
+    "measurement_seconds_per_stage": 20,
+    "warmup_seconds_per_stage": 5,
+    "spawn_rate": "all users per second",
+    "dataset_records": 200,
+    "arrival_model": "closed-loop concurrent users, zero think time",
+    "api_processes": 1,
+    "worker_processes": 1,
+    "synthetic_subprocess_delay_s": 0.1,
+    "tracing": "Local JSON spans enabled; OTLP export disabled",
+    "read_mix_weights": {
+      "history_100": 3,
+      "stats": 2,
+      "detail": 2,
+      "events": 1,
+      "configurations": 1,
+      "catalog": 1
+    }
+  },
+  "environment": {
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.11.17",
+    "cpu": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M",
+    "logical_cpu_count": 24,
+    "source_commit": "1925e300709657d15ecb243b03259e2213c3f3be",
+    "locust": "locust 2.48.0",
+    "visible_ram_gib": 15.18,
+    "source_working_tree_dirty": true,
+    "filesystem": "Code and artifact directory on the Windows-mounted /mnt/c workspace; Python environments in the WSL Linux home filesystem",
+    "package_versions": {
+      "fastapi": "0.165.2",
+      "uvicorn": "0.55.0",
+      "sqlalchemy": "2.1.10",
+      "redis": "8.2.0",
+      "rq": "3.0.1",
+      "opentelemetry-sdk": "1.46.1",
+      "httpx": "0.29.0"
+    },
+    "redis_server": "Redis server v=8.0.5 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=d47fc40702b1fad8",
+    "postgresql_version": "PostgreSQL 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, 64-bit"
+  },
+  "isolation": {
+    "postgres_schema": "wb_loadtest_3d33bbb8f3fb489287ed30cf28b0b1ed",
+    "api_port": 8766,
+    "redis_port": 56380,
+    "data_directory": ".local/loadtests/20261210T041536Z-841fdf9b"
+  },
+  "api_stages": [
+    {
+      "name": "Aggregated",
+      "requests": 1751,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "rps": 86.14229478042925,
+      "p50_ms": 10.0,
+      "p95_ms": 18.0,
+      "p99_ms": 21.0,
+      "mean_ms": 11.484481838379537,
+      "endpoints": [
+        {
+          "name": "GET /api/catalog",
+          "requests": 131,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 6.444683390197733,
+          "p50_ms": 6.0,
+          "p95_ms": 7.0,
+          "p99_ms": 11.0,
+          "mean_ms": 5.860632656491424
+        },
+        {
+          "name": "GET /api/configurations",
+          "requests": 186,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 9.150466492952507,
+          "p50_ms": 9.0,
+          "p95_ms": 11.0,
+          "p99_ms": 17.0,
+          "mean_ms": 8.865645752689122
+        },
+        {
+          "name": "GET /api/experiments (100 records)",
+          "requests": 534,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 26.270694124928166,
+          "p50_ms": 16.0,
+          "p95_ms": 20.0,
+          "p99_ms": 25.0,
+          "mean_ms": 17.083944044945575
+        },
+        {
+          "name": "GET /api/experiments/:id",
+          "requests": 365,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 17.95656059100895,
+          "p50_ms": 9.0,
+          "p95_ms": 11.0,
+          "p99_ms": 13.0,
+          "mean_ms": 8.878366323289175
+        },
+        {
+          "name": "GET /api/experiments/:id/events",
+          "requests": 192,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 9.445642831434846,
+          "p50_ms": 10.0,
+          "p95_ms": 13.0,
+          "p99_ms": 16.0,
+          "mean_ms": 10.257683906254181
+        },
+        {
+          "name": "GET /api/experiments/stats",
+          "requests": 343,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 16.874247349907044,
+          "p50_ms": 10.0,
+          "p95_ms": 12.0,
+          "p99_ms": 14.0,
+          "mean_ms": 9.794955023322677
+        }
+      ],
+      "users": 1,
+      "spawned_users": 1,
+      "locust_exit_code": 0,
+      "measurement_started_at": 1796876152.6817722,
+      "warmup_s": 5,
+      "target_passed": true,
+      "warnings": [],
+      "generator_mean_cpu_percent_of_one_core": 19.23,
+      "api_mean_cpu_percent_of_one_core": 59.98,
+      "api_peak_rss_mib": 96.72,
+      "observed_statistics_window_s": 20.32683253288269
+    },
+    {
+      "name": "Aggregated",
+      "requests": 1710,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "rps": 83.87412965324637,
+      "p50_ms": 58.0,
+      "p95_ms": 92.0,
+      "p99_ms": 130.0,
+      "mean_ms": 59.58679461052896,
+      "endpoints": [
+        {
+          "name": "GET /api/catalog",
+          "requests": 130,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 6.376395821591829,
+          "p50_ms": 26.0,
+          "p95_ms": 54.0,
+          "p99_ms": 97.0,
+          "mean_ms": 29.603142076922932
+        },
+        {
+          "name": "GET /api/configurations",
+          "requests": 181,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 8.87790495160093,
+          "p50_ms": 55.0,
+          "p95_ms": 86.0,
+          "p99_ms": 130.0,
+          "mean_ms": 57.299455370168346
+        },
+        {
+          "name": "GET /api/experiments (100 records)",
+          "requests": 521,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 25.554632484994944,
+          "p50_ms": 67.0,
+          "p95_ms": 110.0,
+          "p99_ms": 150.0,
+          "mean_ms": 70.3475840153584
+        },
+        {
+          "name": "GET /api/experiments/:id",
+          "requests": 359,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 17.608662307318973,
+          "p50_ms": 54.0,
+          "p95_ms": 82.0,
+          "p99_ms": 100.0,
+          "mean_ms": 55.688169428973666
+        },
+        {
+          "name": "GET /api/experiments/:id/events",
+          "requests": 186,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 9.123150944739079,
+          "p50_ms": 62.0,
+          "p95_ms": 88.0,
+          "p99_ms": 97.0,
+          "mean_ms": 62.3395352580676
+        },
+        {
+          "name": "GET /api/experiments/stats",
+          "requests": 333,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 16.333383143000606,
+          "p50_ms": 55.0,
+          "p95_ms": 88.0,
+          "p99_ms": 140.0,
+          "mean_ms": 58.364898609610336
+        }
+      ],
+      "users": 5,
+      "spawned_users": 5,
+      "locust_exit_code": 0,
+      "measurement_started_at": 1796876180.09543,
+      "warmup_s": 5,
+      "target_passed": true,
+      "warnings": [],
+      "generator_mean_cpu_percent_of_one_core": 17.78,
+      "api_mean_cpu_percent_of_one_core": 89.14,
+      "api_peak_rss_mib": 97.97,
+      "observed_statistics_window_s": 20.38769292831421
+    },
+    {
+      "name": "Aggregated",
+      "requests": 1490,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "rps": 72.95566708278764,
+      "p50_ms": 140.0,
+      "p95_ms": 210.0,
+      "p99_ms": 280.0,
+      "mean_ms": 137.5455724120797,
+      "endpoints": [
+        {
+          "name": "GET /api/catalog",
+          "requests": 108,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 5.288061775128232,
+          "p50_ms": 57.0,
+          "p95_ms": 97.0,
+          "p99_ms": 110.0,
+          "mean_ms": 61.56573744443592
+        },
+        {
+          "name": "GET /api/configurations",
+          "requests": 159,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 7.785202057827674,
+          "p50_ms": 130.0,
+          "p95_ms": 200.0,
+          "p99_ms": 250.0,
+          "mean_ms": 133.70744833962598
+        },
+        {
+          "name": "GET /api/experiments (100 records)",
+          "requests": 463,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 22.670116684114547,
+          "p50_ms": 150.0,
+          "p95_ms": 220.0,
+          "p99_ms": 280.0,
+          "mean_ms": 153.95676699568187
+        },
+        {
+          "name": "GET /api/experiments/:id",
+          "requests": 313,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 15.325586440880892,
+          "p50_ms": 130.0,
+          "p95_ms": 200.0,
+          "p99_ms": 270.0,
+          "mean_ms": 134.65138166772917
+        },
+        {
+          "name": "GET /api/experiments/:id/events",
+          "requests": 155,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 7.58934791800811,
+          "p50_ms": 150.0,
+          "p95_ms": 210.0,
+          "p99_ms": 300.0,
+          "mean_ms": 153.55266258063466
+        },
+        {
+          "name": "GET /api/experiments/stats",
+          "requests": 292,
+          "failures": 0,
+          "failure_rate": 0.0,
+          "rps": 14.297352206828181,
+          "p50_ms": 130.0,
+          "p95_ms": 210.0,
+          "p99_ms": 280.0,
+          "mean_ms": 136.3212009691818
+        }
+      ],
+      "users": 10,
+      "spawned_users": 10,
+      "locust_exit_code": 0,
+      "measurement_started_at": 1796876207.6192644,
+      "warmup_s": 5,
+      "target_passed": true,
+      "warnings": [],
+      "generator_mean_cpu_percent_of_one_core": 17.05,
+      "api_mean_cpu_percent_of_one_core": 96.28,
+      "api_peak_rss_mib": 100.54,
+      "observed_statistics_window_s": 20.423362016677856
+    }
+  ],
+  "no_model_calls": true,
+  "no_gpu_or_simulator": true,
+  "queue_burst": {
+    "unique_submissions": 10,
+    "idempotent_replays": 10,
+    "persisted_unique_jobs": 10,
+    "completed": 10,
+    "status_counts": {
+      "completed": 10
+    },
+    "duplicate_executions": 0,
+    "jobs_without_execution": 0,
+    "acceptance_p50_ms": 241.5387839999994,
+    "acceptance_p95_ms": 267.13897699994504,
+    "queue_wait_p50_s": 22.26490592956543,
+    "queue_wait_p95_s": 47.000285148620605,
+    "execution_p50_s": 4.865453243255615,
+    "execution_p95_s": 5.559352159500122,
+    "drain_s_from_first_submission": 52.245320558547974,
+    "completed_jobs_per_minute": 11.484282105755645,
+    "peak_observed_queued": 10,
+    "observation_wall_s": 52.633127212524414,
+    "target_passed": true
+  },
+  "completed": true,
+  "cleanup": {
+    "owned_processes_stopped": true,
+    "isolated_schema_dropped": true,
+    "isolated_schema_absence_verified": true,
+    "benchmark_ports_free_verified": true
+  },
+  "provenance": {
+    "baseline_commit": "1925e300709657d15ecb243b03259e2213c3f3be",
+    "working_tree_dirty_during_measurement": true,
+    "source_capture_time_utc": "2026-12-10T04:17:00.956428+00:00",
+    "executed_files_sha256": {
+      "workbench/amp_workbench/api.py": "fb3df3f023c6cbfe13d638e8203a237e6bb7ec53a1262919f765881f65151126",
+      "workbench/amp_workbench/cli.py": "f010ef8c123d768e0e5e04112ab8315046c8691df5c788416e4298d3e22b76bd",
+      "workbench/amp_workbench/configurations.py": "326cd587ba956b5d25c435701e9f240dc25c1f03b4cb2ca9908c9a9b08382dd4",
+      "workbench/amp_workbench/db.py": "5bbac8b6dbc65335f71347048567584799da32653f94a2ae34bf6eb63f71486d",
+      "workbench/amp_workbench/guardian.py": "776ae925f7fd296cd4b4ca1afb32abb88c2f908f4a5671ccd2d04c2a6a529a8d",
+      "workbench/amp_workbench/presets.py": "d2654a21d03f5435eecd7ebc41249a1bfd1feda761f47e9dc39304112a389c44",
+      "workbench/amp_workbench/reports.py": "63e4305bfde1340d900afd9bee684289d55eba775cb1a077d06c0903b564b520",
+      "workbench/amp_workbench/schemas.py": "839f4a1f657a30b38e53aa49a38487373ba4a1f1f0a741e23cea86af8dea0d57",
+      "workbench/amp_workbench/service.py": "dce4af2239ddfebbb27e1040723d8678ef0a3a0f04a1649326e1ddfc5d264941",
+      "workbench/amp_workbench/settings.py": "2eafdb55a92aaf416b2fa415f695f05eec899bfd544558b043966c4bbde4a1ce",
+      "workbench/amp_workbench/telemetry.py": "4fad981eed78e7505fd654f7f4eb57feea13f11b06d22dfd7852155f438cdc5b",
+      "workbench/amp_workbench/trace_view.py": "75c112e157e2b4bdba51a1adc974bd14f3f26073835eafc3ea61ad37e567e35f",
+      "workbench/amp_workbench/worker.py": "72589b20d7ed560bf409846b2deac5128d517ec0f9b9b1b2a98e7d377705e0b7",
+      "workbench/amp_workbench/__init__.py": "d4f5639e8c0249180a8d205df87d1916144ed7cd0705b7c7a5601749cf7ec981",
+      "workbench/benchmarks/fixture.py": "3703bec1f7a5da09458f4a2d9d087bd15752a8fbb0c926f248eab004ec417649",
+      "workbench/benchmarks/locustfile.py": "3644d7fda0f808520b0a58b0bcb92d53429e1b8d0b67faa746b551a187f34f2e",
+      "workbench/benchmarks/requirements.in": "7b4ba93f8bf377b02aee35c1e2fb974b645c4576125fd12aa4a43b9815817135",
+      "workbench/benchmarks/requirements.lock": "88e19961b972c151501715f6639cc58e230cf246f5fb32a54dff4cf899abb834",
+      "workbench/benchmarks/run.py": "baee38ecc335340434b21b04a617e0999eaf0dc39793120a76f0073bf3e4403c",
+      "workbench/benchmarks/test_benchmark.py": "1bef341eb55d452a382436fb8fcbf56e48bd834fe105cfc26d845495f0484987",
+      "workbench/benchmarks/worker.py": "43d2147b5dbadce9884271ec451c160c8d212151690096273130a1a30d87047b",
+      "workbench/benchmarks/__init__.py": "fbf22e204f7091cbc17b45353115e5db485bc3de48a1816d516b91af2ff1bc36",
+      "workbench/requirements.lock": "bb4984eeb3f83cb33e6f9aa9587b767aabba8f67a4be846a4f61909a955904a2",
+      "workbench/pyproject.toml": "4b4c67ee6213770fc123b2bb64853f317431cbe1a77f6c608af46105367ebf5a",
+      "scripts/benchmark-workbench.sh": "5bb4e14a350c229b692804e7b0dd78dbee2f5e6e644b00a8292e2700ec811f8d",
+      "scripts/benchmark-workbench.ps1": "a76bd1afd0a03e508efd6ae54cbb9b229d3fb3291f4a1b4d56d2ac49bebcbdf2"
+    },
+    "raw_artifact_directory": ".local/loadtests/20261210T041536Z-841fdf9b",
+    "source_copies": ".local/loadtests/20261210T041536Z-841fdf9b/source-files",
+    "post_baseline_changes": [
+      "The synthetic-worker guard was strengthened to require the exact dedicated PostgreSQL search_path rather than a URL substring.",
+      "The runner now captures provenance before starting load and names total visible RAM accurately.",
+      "These safety/reporting changes did not rerun or alter the recorded workload."
+    ]
+  },
+  "interpretation": {
+    "scope": "Single-host metadata API load and synthetic job orchestration; not model inference or robotics throughput.",
+    "observed_api_target": "All three tested concurrency levels met project p95 <=500ms and failure rate <1%.",
+    "scaling": "Throughput decreased as concurrency increased in this run. This is not evidence of horizontal scalability or maximum sustained arrival capacity. Causes require profiling.",
+    "queue": "Ten unique synthetic jobs and ten idempotent replays yielded ten completed jobs with zero duplicate executions. Real source checks and guardian costs remain in measured execution times.",
+    "limits": [
+      "One short measurement per concurrency level, with no confidence intervals.",
+      "Closed-loop users do not reproduce a fixed open-loop arrival rate.",
+      "API, load generator, Redis and worker share one laptop; co-located generator CPU measurements are recorded.",
+      "Two hundred archived fixture records and deterministic 0.1s subprocess work do not represent a large production database or real robot/model latency."
+    ]
+  }
+}

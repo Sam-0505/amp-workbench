@@ -268,6 +268,10 @@ Configuration environment overrides: `WORKBENCH_ROOT`, `WORKBENCH_DATABASE_URL`,
 `WORKBENCH_REDIS_URL`, `WORKBENCH_AMP_PYTHON`, and `WORKBENCH_WEB_DIST`. The web API does not
 accept API keys. Never put `.env` or model credentials into configuration payloads or CI fixtures.
 
+The isolated [load-test runner](load-testing.md) also sets `WORKBENCH_DATA_DIR` to a dedicated
+directory under the project. It uses a separate PostgreSQL schema, Redis process and API port;
+normal experiment records and the default execution slot are left in place.
+
 ## Local validation, December 6, 2026
 
 - 96 backend tests passed against isolated PostgreSQL schemas, including friendly trace projection,

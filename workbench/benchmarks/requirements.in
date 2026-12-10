@@ -1,0 +1,2 @@
+# Kept separate from application dependencies; this runs only the load generator.
+locust>=2.43,<3

@@ -10,10 +10,12 @@ class Settings:
     redis_url: str = field(default_factory=lambda: os.environ.get("WORKBENCH_REDIS_URL", "redis://127.0.0.1:56379/0"))
     amp_python: str = field(default_factory=lambda: os.environ.get("WORKBENCH_AMP_PYTHON", str(Path.home() / ".local/share/amp-routing/venv/bin/python")))
     lease_seconds: int = 60
+    data_dir: Path | None = field(default_factory=lambda: Path(os.environ["WORKBENCH_DATA_DIR"]).resolve()
+                                  if os.environ.get("WORKBENCH_DATA_DIR") else None)
 
     @property
     def data(self):
-        return self.root / ".local/workbench"
+        return self.data_dir or self.root / ".local/workbench"
 
     @property
     def frontend(self):

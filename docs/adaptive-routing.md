@@ -18,7 +18,7 @@ Upstream: https://github.com/apple-aiml-research/ml-amp
 
 Starting commit: `d887c5f2accb258a633cd6d3db308adc677a7a27`.
 The original Git history, LICENSE, ACKNOWLEDGEMENTS, prompts, benchmark pins, and lockfile are retained.
-The remote is named `upstream`; no personal GitHub repository has been created or published.
+The Apple remote is named `upstream`; the Workbench repository is [Sam-0505/amp-workbench](https://github.com/Sam-0505/amp-workbench), configured as `origin`.
 
 Reuse the original agent loop, model registry and HTTP clients, persistent sandboxed Python
 interpreter, perception and motion harness, CaP-Gym adapter, official evaluator, and trace writer.
